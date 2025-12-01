@@ -22,6 +22,12 @@ public class AgencyRestService {
     @Autowired
     private HotelRestClient hotelClient;
     
+    @Autowired(required = false)
+    private org.examples.agency.grpc.HotelGrpcClient hotelGrpcClient;
+
+    @org.springframework.beans.factory.annotation.Value("${agency.use.grpc:false}")
+    private boolean useGrpc;
+
     @org.springframework.beans.factory.annotation.Value("${agency.discount.rate:0.10}")
     private double discountRate;
 
@@ -84,8 +90,13 @@ public class AgencyRestService {
         Set<String> cities = new LinkedHashSet<>();
         Set<String> agencies = new LinkedHashSet<>();
         
-        List<CatalogDTO> catalogs = hotelClient.getAllCatalogs();
-        
+        // Utiliser gRPC si activé, sinon REST
+        List<CatalogDTO> catalogs = useGrpc && hotelGrpcClient != null
+                ? hotelGrpcClient.getAllCatalogs()
+                : hotelClient.getAllCatalogs();
+
+        log.info("[AGENCY-REST] Using {} for catalog retrieval", useGrpc ? "gRPC" : "REST");
+
         for (CatalogDTO catalog : catalogs) {
             if (catalog.getCities() != null) {
                 cities.addAll(catalog.getCities());
@@ -125,10 +136,12 @@ public class AgencyRestService {
         
         List<Map<String, Object>> offers = new ArrayList<>();
         
-        // Rechercher sur tous les partenaires
-        Map<String, List<OfferDTO>> allOffers = hotelClient.searchAllOffers(
-            ville, from, to, nb, agencyId);
-        
+        // Rechercher sur tous les partenaires (gRPC ou REST selon configuration)
+        log.info("[AGENCY-REST] Using {} for offers search", useGrpc ? "gRPC" : "REST");
+        Map<String, List<OfferDTO>> allOffers = useGrpc && hotelGrpcClient != null
+                ? hotelGrpcClient.searchAllOffers(ville, from, to, nb, agencyId)
+                : hotelClient.searchAllOffers(ville, from, to, nb, agencyId);
+
         // Convertir les DTOs en Maps pour le format JSON attendu
         for (Map.Entry<String, List<OfferDTO>> entry : allOffers.entrySet()) {
             String hotelCode = entry.getKey();

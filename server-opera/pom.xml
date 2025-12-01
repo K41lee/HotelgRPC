@@ -19,6 +19,13 @@
             <artifactId>server-base</artifactId>
             <version>1.0.1-SNAPSHOT</version>
         </dependency>
+
+        <!-- Module gRPC Commons pour la migration gRPC -->
+        <dependency>
+            <groupId>org.examples</groupId>
+            <artifactId>grpc-commons</artifactId>
+            <version>1.0.0</version>
+        </dependency>
     </dependencies>
 
     <build>

@@ -46,9 +46,10 @@ Un plan complet en 10 étapes a été créé dans `PLAN_MIGRATION_GRPC.md` :
 - [x] Étape 2 : Définir les contrats Protocol Buffers
 - [x] Étape 3 : Générer et valider le code
 
-### **PHASE 2 : Migration Serveurs** 🔜 PROCHAINE
-- [ ] Étape 4 : Implémenter HotelGrpcService dans server-opera/rivage
-- [ ] Étape 5 : Cohabitation SOAP/REST + gRPC
+### **PHASE 2 : Migration Serveurs** ✅ TERMINÉE
+- [x] Étape 4 : Implémenter HotelGrpcService dans server-opera ✅
+- [x] Étape 4 : Implémenter HotelGrpcService dans server-rivage ✅
+- [x] Étape 5 : Cohabitation SOAP/REST + gRPC ✅
 
 ### **PHASE 3 : Migration Clients**
 - [ ] Étape 6 : Créer HotelGrpcClient pour les agences
