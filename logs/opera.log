@@ -1,0 +1,292 @@
+[[1;34mINFO[m] Scanning for projects...
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m----------------< [0;36morg.examples:hotel-server-soap-opera[0;1m >----------------[m
+[[1;34mINFO[m] [1mBuilding hotel-server-soap-opera 1.0.1-SNAPSHOT[m
+[[1;34mINFO[m] [1m--------------------------------[ jar ]---------------------------------[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m>>> [0;32mspring-boot-maven-plugin:2.7.12:run[m [1m(default-cli)[0;1m > [0;1mtest-compile[m @ [36mhotel-server-soap-opera[0;1m >>>[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:resources[m [1m(default-resources)[m @ [36mhotel-server-soap-opera[0;1m ---[m
+[[1;34mINFO[m] Using 'UTF-8' encoding to copy filtered resources.
+[[1;34mINFO[m] Copying 4 resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:compile[m [1m(default-compile)[m @ [36mhotel-server-soap-opera[0;1m ---[m
+[[1;34mINFO[m] Nothing to compile - all classes are up to date.
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-resources-plugin:2.6:testResources[m [1m(default-testResources)[m @ [36mhotel-server-soap-opera[0;1m ---[m
+[[1;34mINFO[m] Not copying test resources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mmaven-compiler-plugin:3.13.0:testCompile[m [1m(default-testCompile)[m @ [36mhotel-server-soap-opera[0;1m ---[m
+[[1;34mINFO[m] Not compiling test sources
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m<<< [0;32mspring-boot-maven-plugin:2.7.12:run[m [1m(default-cli)[0;1m < [0;1mtest-compile[m @ [36mhotel-server-soap-opera[0;1m <<<[m
+[[1;34mINFO[m] 
+[[1;34mINFO[m] 
+[[1;34mINFO[m] [1m--- [0;32mspring-boot-maven-plugin:2.7.12:run[m [1m(default-cli)[m @ [36mhotel-server-soap-opera[0;1m ---[m
+[[1;34mINFO[m] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::               (v2.7.12)
+
+2025-12-01 10:28:21.442  INFO 36819 --- [           main] o.e.serveropera.ServerOperaApplication   : Starting ServerOperaApplication using Java 1.8.0_472 on dptinfo-pret with PID 36819 (/home/etudiant/Bureau/gRPC/HotelgRPC/server-opera/target/classes started by etudiant in /home/etudiant/Bureau/gRPC/HotelgRPC/server-opera)
+2025-12-01 10:28:21.444  INFO 36819 --- [           main] o.e.serveropera.ServerOperaApplication   : No active profile set, falling back to 1 default profile: "default"
+2025-12-01 10:28:21.888  INFO 36819 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-12-01 10:28:21.932  INFO 36819 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 36 ms. Found 4 JPA repository interfaces.
+2025-12-01 10:28:22.218  INFO 36819 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port(s): 8084 (http)
+2025-12-01 10:28:22.223  INFO 36819 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2025-12-01 10:28:22.223  INFO 36819 --- [           main] org.apache.catalina.core.StandardEngine  : Starting Servlet engine: [Apache Tomcat/9.0.75]
+2025-12-01 10:28:22.262  INFO 36819 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2025-12-01 10:28:22.262  INFO 36819 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 772 ms
+2025-12-01 10:28:22.276  INFO 36819 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2025-12-01 10:28:22.390  INFO 36819 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2025-12-01 10:28:22.405  INFO 36819 --- [           main] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:file:./data/hotel-opera-db'
+2025-12-01 10:28:22.482  INFO 36819 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-12-01 10:28:22.501  INFO 36819 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 5.6.15.Final
+2025-12-01 10:28:22.573  INFO 36819 --- [           main] o.hibernate.annotations.common.Version   : HCANN000001: Hibernate Commons Annotations {5.1.2.Final}
+2025-12-01 10:28:22.681  INFO 36819 --- [           main] org.hibernate.dialect.Dialect            : HHH000400: Using dialect: org.hibernate.dialect.H2Dialect
+2025-12-01 10:28:22.958  INFO 36819 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2025-12-01 10:28:22.962  INFO 36819 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-12-01 10:28:23.194  INFO 36819 --- [           main] o.e.server.service.DataSyncService       : [SYNC] Starting synchronization from domain to database...
+Hibernate: select hotelentit0_.id as id1_2_, hotelentit0_.categorie as categori2_2_, hotelentit0_.nb_etoiles as nb_etoil3_2_, hotelentit0_.nom as nom4_2_, hotelentit0_.numero as numero5_2_, hotelentit0_.pays as pays6_2_, hotelentit0_.rue as rue7_2_, hotelentit0_.ville as ville8_2_ from hotels hotelentit0_ where hotelentit0_.nom=?
+2025-12-01 10:28:23.232  INFO 36819 --- [           main] o.e.server.service.DataSyncService       : [SYNC] Hotel 'Luxe Opéra' already exists in DB
+2025-12-01 10:28:23.232  INFO 36819 --- [           main] o.e.server.service.DataSyncService       : [SYNC] Synchronization completed
+2025-12-01 10:28:23.237  INFO 36819 --- [           main] o.examples.server.soap.HotelServiceImpl  : [INIT] HotelServiceImpl starting. DataFactory hotelName='Rivage'
+2025-12-01 10:28:23.237  INFO 36819 --- [           main] o.examples.server.soap.HotelServiceImpl  : [INIT] Gestionnaire injected with 1 hotels
+2025-12-01 10:28:23.237  INFO 36819 --- [           main] o.examples.server.soap.HotelServiceImpl  : [INIT] Hotel='Luxe Opéra' city='Montpellier' category='HAUT_DE_GAMME' rooms=2
+2025-12-01 10:28:23.255  WARN 36819 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-12-01 10:28:23.393  INFO 36819 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port(s): 8084 (http) with context path ''
+2025-12-01 10:28:23.401  INFO 36819 --- [           main] o.e.serveropera.ServerOperaApplication   : Started ServerOperaApplication in 2.24 seconds (JVM running for 2.601)
+[BEAN-DUMPER] Listing beans in ApplicationContext...
+[BEAN-DUMPER] Total beans: 216
+[BEAN-DUMPER] bean[0] = agenceRepository
+[BEAN-DUMPER] bean[1] = applicationAvailability
+[BEAN-DUMPER] bean[2] = applicationTaskExecutor
+[BEAN-DUMPER] bean[3] = basicErrorController
+[BEAN-DUMPER] bean[4] = beanDumper
+[BEAN-DUMPER] bean[5] = beanNameHandlerMapping
+[BEAN-DUMPER] bean[6] = beanNameViewResolver
+[BEAN-DUMPER] bean[7] = chambreRepository
+[BEAN-DUMPER] bean[8] = characterEncodingFilter
+[BEAN-DUMPER] bean[9] = conventionErrorViewResolver
+[BEAN-DUMPER] bean[10] = dataSource
+[BEAN-DUMPER] bean[11] = dataSourceScriptDatabaseInitializer
+[BEAN-DUMPER] bean[12] = dataSyncService
+[BEAN-DUMPER] bean[13] = defaultServletHandlerMapping
+[BEAN-DUMPER] bean[14] = defaultViewResolver
+[BEAN-DUMPER] bean[15] = dispatcherServlet
+[BEAN-DUMPER] bean[16] = dispatcherServletRegistration
+[BEAN-DUMPER] bean[17] = emBeanDefinitionRegistrarPostProcessor
+[BEAN-DUMPER] bean[18] = entityManagerFactory
+[BEAN-DUMPER] bean[19] = entityManagerFactoryBuilder
+[BEAN-DUMPER] bean[20] = error
+[BEAN-DUMPER] bean[21] = errorAttributes
+[BEAN-DUMPER] bean[22] = errorPageCustomizer
+[BEAN-DUMPER] bean[23] = errorPageRegistrarBeanPostProcessor
+[BEAN-DUMPER] bean[24] = flashMapManager
+[BEAN-DUMPER] bean[25] = formContentFilter
+[BEAN-DUMPER] bean[26] = gestionnaireInit
+[BEAN-DUMPER] bean[27] = h2Console
+[BEAN-DUMPER] bean[28] = handlerExceptionResolver
+[BEAN-DUMPER] bean[29] = handlerFunctionAdapter
+[BEAN-DUMPER] bean[30] = hikariPoolDataSourceMetadataProvider
+[BEAN-DUMPER] bean[31] = hotelAgencyServiceImpl
+[BEAN-DUMPER] bean[32] = hotelDatabaseService
+[BEAN-DUMPER] bean[33] = hotelRepository
+[BEAN-DUMPER] bean[34] = hotelRestController
+[BEAN-DUMPER] bean[35] = hotelRestServiceImpl
+[BEAN-DUMPER] bean[36] = hotelServerApplication
+[BEAN-DUMPER] bean[37] = hotelServiceDebugImpl
+[BEAN-DUMPER] bean[38] = hotelServiceImpl
+[BEAN-DUMPER] bean[39] = httpRequestHandlerAdapter
+[BEAN-DUMPER] bean[40] = jacksonGeoModule
+[BEAN-DUMPER] bean[41] = jacksonObjectMapper
+[BEAN-DUMPER] bean[42] = jacksonObjectMapperBuilder
+[BEAN-DUMPER] bean[43] = jdbcTemplate
+[BEAN-DUMPER] bean[44] = jpaContext
+[BEAN-DUMPER] bean[45] = jpaMappingContext
+[BEAN-DUMPER] bean[46] = jpaVendorAdapter
+[BEAN-DUMPER] bean[47] = jsonComponentModule
+[BEAN-DUMPER] bean[48] = jsonMixinModule
+[BEAN-DUMPER] bean[49] = lifecycleProcessor
+[BEAN-DUMPER] bean[50] = localeCharsetMappingsCustomizer
+[BEAN-DUMPER] bean[51] = localeResolver
+[BEAN-DUMPER] bean[52] = mappingJackson2HttpMessageConverter
+[BEAN-DUMPER] bean[53] = messageConverters
+[BEAN-DUMPER] bean[54] = multipartConfigElement
+[BEAN-DUMPER] bean[55] = multipartResolver
+[BEAN-DUMPER] bean[56] = mvcContentNegotiationManager
+[BEAN-DUMPER] bean[57] = mvcConversionService
+[BEAN-DUMPER] bean[58] = mvcHandlerMappingIntrospector
+[BEAN-DUMPER] bean[59] = mvcPathMatcher
+[BEAN-DUMPER] bean[60] = mvcPatternParser
+[BEAN-DUMPER] bean[61] = mvcResourceUrlProvider
+[BEAN-DUMPER] bean[62] = mvcUriComponentsContributor
+[BEAN-DUMPER] bean[63] = mvcUrlPathHelper
+[BEAN-DUMPER] bean[64] = mvcValidator
+[BEAN-DUMPER] bean[65] = mvcViewResolver
+[BEAN-DUMPER] bean[66] = namedParameterJdbcTemplate
+[BEAN-DUMPER] bean[67] = openEntityManagerInViewInterceptor
+[BEAN-DUMPER] bean[68] = openEntityManagerInViewInterceptorConfigurer
+[BEAN-DUMPER] bean[69] = operaConfig
+[BEAN-DUMPER] bean[70] = operaInitConfig
+[BEAN-DUMPER] bean[71] = org.springframework.aop.config.internalAutoProxyCreator
+[BEAN-DUMPER] bean[72] = org.springframework.boot.autoconfigure.AutoConfigurationPackages
+[BEAN-DUMPER] bean[73] = org.springframework.boot.autoconfigure.aop.AopAutoConfiguration
+[BEAN-DUMPER] bean[74] = org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$AspectJAutoProxyingConfiguration
+[BEAN-DUMPER] bean[75] = org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$AspectJAutoProxyingConfiguration$CglibAutoProxyConfiguration
+[BEAN-DUMPER] bean[76] = org.springframework.boot.autoconfigure.availability.ApplicationAvailabilityAutoConfiguration
+[BEAN-DUMPER] bean[77] = org.springframework.boot.autoconfigure.context.ConfigurationPropertiesAutoConfiguration
+[BEAN-DUMPER] bean[78] = org.springframework.boot.autoconfigure.context.LifecycleAutoConfiguration
+[BEAN-DUMPER] bean[79] = org.springframework.boot.autoconfigure.context.PropertyPlaceholderAutoConfiguration
+[BEAN-DUMPER] bean[80] = org.springframework.boot.autoconfigure.dao.PersistenceExceptionTranslationAutoConfiguration
+[BEAN-DUMPER] bean[81] = org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
+[BEAN-DUMPER] bean[82] = org.springframework.boot.autoconfigure.data.web.SpringDataWebAutoConfiguration
+[BEAN-DUMPER] bean[83] = org.springframework.boot.autoconfigure.h2.H2ConsoleAutoConfiguration
+[BEAN-DUMPER] bean[84] = org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration
+[BEAN-DUMPER] bean[85] = org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration$StringHttpMessageConverterConfiguration
+[BEAN-DUMPER] bean[86] = org.springframework.boot.autoconfigure.http.JacksonHttpMessageConvertersConfiguration
+[BEAN-DUMPER] bean[87] = org.springframework.boot.autoconfigure.http.JacksonHttpMessageConvertersConfiguration$MappingJackson2HttpMessageConverterConfiguration
+[BEAN-DUMPER] bean[88] = org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration
+[BEAN-DUMPER] bean[89] = org.springframework.boot.autoconfigure.internalCachingMetadataReaderFactory
+[BEAN-DUMPER] bean[90] = org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration
+[BEAN-DUMPER] bean[91] = org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration$Jackson2ObjectMapperBuilderCustomizerConfiguration
+[BEAN-DUMPER] bean[92] = org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration$JacksonObjectMapperBuilderConfiguration
+[BEAN-DUMPER] bean[93] = org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration$JacksonObjectMapperConfiguration
+[BEAN-DUMPER] bean[94] = org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration$ParameterNamesModuleConfiguration
+[BEAN-DUMPER] bean[95] = org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+[BEAN-DUMPER] bean[96] = org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration$PooledDataSourceConfiguration
+[BEAN-DUMPER] bean[97] = org.springframework.boot.autoconfigure.jdbc.DataSourceConfiguration$Hikari
+[BEAN-DUMPER] bean[98] = org.springframework.boot.autoconfigure.jdbc.DataSourceJmxConfiguration
+[BEAN-DUMPER] bean[99] = org.springframework.boot.autoconfigure.jdbc.DataSourceJmxConfiguration$Hikari
+[BEAN-DUMPER] bean[100] = org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration
+[BEAN-DUMPER] bean[101] = org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration$JdbcTransactionManagerConfiguration
+[BEAN-DUMPER] bean[102] = org.springframework.boot.autoconfigure.jdbc.JdbcTemplateAutoConfiguration
+[BEAN-DUMPER] bean[103] = org.springframework.boot.autoconfigure.jdbc.JdbcTemplateConfiguration
+[BEAN-DUMPER] bean[104] = org.springframework.boot.autoconfigure.jdbc.NamedParameterJdbcTemplateConfiguration
+[BEAN-DUMPER] bean[105] = org.springframework.boot.autoconfigure.jdbc.metadata.DataSourcePoolMetadataProvidersConfiguration
+[BEAN-DUMPER] bean[106] = org.springframework.boot.autoconfigure.jdbc.metadata.DataSourcePoolMetadataProvidersConfiguration$HikariPoolDataSourceMetadataProviderConfiguration
+[BEAN-DUMPER] bean[107] = org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+[BEAN-DUMPER] bean[108] = org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaConfiguration
+[BEAN-DUMPER] bean[109] = org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration$JpaWebConfiguration
+[BEAN-DUMPER] bean[110] = org.springframework.boot.autoconfigure.sql.init.DataSourceInitializationConfiguration
+[BEAN-DUMPER] bean[111] = org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration
+[BEAN-DUMPER] bean[112] = org.springframework.boot.autoconfigure.task.TaskExecutionAutoConfiguration
+[BEAN-DUMPER] bean[113] = org.springframework.boot.autoconfigure.task.TaskSchedulingAutoConfiguration
+[BEAN-DUMPER] bean[114] = org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration
+[BEAN-DUMPER] bean[115] = org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$EnableTransactionManagementConfiguration
+[BEAN-DUMPER] bean[116] = org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$EnableTransactionManagementConfiguration$CglibAutoProxyConfiguration
+[BEAN-DUMPER] bean[117] = org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$TransactionTemplateConfiguration
+[BEAN-DUMPER] bean[118] = org.springframework.boot.autoconfigure.transaction.jta.JtaAutoConfiguration
+[BEAN-DUMPER] bean[119] = org.springframework.boot.autoconfigure.web.client.RestTemplateAutoConfiguration
+[BEAN-DUMPER] bean[120] = org.springframework.boot.autoconfigure.web.embedded.EmbeddedWebServerFactoryCustomizerAutoConfiguration
+[BEAN-DUMPER] bean[121] = org.springframework.boot.autoconfigure.web.embedded.EmbeddedWebServerFactoryCustomizerAutoConfiguration$TomcatWebServerFactoryCustomizerConfiguration
+[BEAN-DUMPER] bean[122] = org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration
+[BEAN-DUMPER] bean[123] = org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DispatcherServletConfiguration
+[BEAN-DUMPER] bean[124] = org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DispatcherServletRegistrationConfiguration
+[BEAN-DUMPER] bean[125] = org.springframework.boot.autoconfigure.web.servlet.HttpEncodingAutoConfiguration
+[BEAN-DUMPER] bean[126] = org.springframework.boot.autoconfigure.web.servlet.MultipartAutoConfiguration
+[BEAN-DUMPER] bean[127] = org.springframework.boot.autoconfigure.web.servlet.ServletWebServerFactoryAutoConfiguration
+[BEAN-DUMPER] bean[128] = org.springframework.boot.autoconfigure.web.servlet.ServletWebServerFactoryConfiguration$EmbeddedTomcat
+[BEAN-DUMPER] bean[129] = org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration
+[BEAN-DUMPER] bean[130] = org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$EnableWebMvcConfiguration
+[BEAN-DUMPER] bean[131] = org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter
+[BEAN-DUMPER] bean[132] = org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration
+[BEAN-DUMPER] bean[133] = org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration$DefaultErrorViewResolverConfiguration
+[BEAN-DUMPER] bean[134] = org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration$WhitelabelErrorViewConfiguration
+[BEAN-DUMPER] bean[135] = org.springframework.boot.autoconfigure.websocket.servlet.WebSocketServletAutoConfiguration
+[BEAN-DUMPER] bean[136] = org.springframework.boot.autoconfigure.websocket.servlet.WebSocketServletAutoConfiguration$TomcatWebSocketConfiguration
+[BEAN-DUMPER] bean[137] = org.springframework.boot.context.internalConfigurationPropertiesBinder
+[BEAN-DUMPER] bean[138] = org.springframework.boot.context.internalConfigurationPropertiesBinderFactory
+[BEAN-DUMPER] bean[139] = org.springframework.boot.context.properties.BoundConfigurationProperties
+[BEAN-DUMPER] bean[140] = org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor
+[BEAN-DUMPER] bean[141] = org.springframework.boot.context.properties.EnableConfigurationPropertiesRegistrar.methodValidationExcludeFilter
+[BEAN-DUMPER] bean[142] = org.springframework.boot.sql.init.dependency.DatabaseInitializationDependencyConfigurer$DependsOnDatabaseInitializationPostProcessor
+[BEAN-DUMPER] bean[143] = org.springframework.context.annotation.internalAutowiredAnnotationProcessor
+[BEAN-DUMPER] bean[144] = org.springframework.context.annotation.internalCommonAnnotationProcessor
+[BEAN-DUMPER] bean[145] = org.springframework.context.annotation.internalConfigurationAnnotationProcessor
+[BEAN-DUMPER] bean[146] = org.springframework.context.annotation.internalPersistenceAnnotationProcessor
+[BEAN-DUMPER] bean[147] = org.springframework.context.event.internalEventListenerFactory
+[BEAN-DUMPER] bean[148] = org.springframework.context.event.internalEventListenerProcessor
+[BEAN-DUMPER] bean[149] = org.springframework.data.jpa.repository.support.JpaEvaluationContextExtension
+[BEAN-DUMPER] bean[150] = org.springframework.data.jpa.util.JpaMetamodelCacheCleanup
+[BEAN-DUMPER] bean[151] = org.springframework.data.web.config.ProjectingArgumentResolverRegistrar
+[BEAN-DUMPER] bean[152] = org.springframework.data.web.config.SpringDataJacksonConfiguration
+[BEAN-DUMPER] bean[153] = org.springframework.data.web.config.SpringDataWebConfiguration
+[BEAN-DUMPER] bean[154] = org.springframework.orm.jpa.SharedEntityManagerCreator#0
+[BEAN-DUMPER] bean[155] = org.springframework.transaction.annotation.ProxyTransactionManagementConfiguration
+[BEAN-DUMPER] bean[156] = org.springframework.transaction.config.internalTransactionAdvisor
+[BEAN-DUMPER] bean[157] = org.springframework.transaction.config.internalTransactionalEventListenerFactory
+[BEAN-DUMPER] bean[158] = pageableCustomizer
+[BEAN-DUMPER] bean[159] = pageableResolver
+[BEAN-DUMPER] bean[160] = parameterNamesModule
+[BEAN-DUMPER] bean[161] = persistenceExceptionTranslationPostProcessor
+[BEAN-DUMPER] bean[162] = platformTransactionManagerCustomizers
+[BEAN-DUMPER] bean[163] = preserveErrorControllerTargetClassPostProcessor
+[BEAN-DUMPER] bean[164] = projectingArgumentResolverBeanPostProcessor
+[BEAN-DUMPER] bean[165] = propertySourcesPlaceholderConfigurer
+[BEAN-DUMPER] bean[166] = publisher
+[BEAN-DUMPER] bean[167] = requestContextFilter
+[BEAN-DUMPER] bean[168] = requestMappingHandlerAdapter
+[BEAN-DUMPER] bean[169] = requestMappingHandlerMapping
+[BEAN-DUMPER] bean[170] = reservationRepository
+[BEAN-DUMPER] bean[171] = resourceHandlerMapping
+[BEAN-DUMPER] bean[172] = restTemplateBuilder
+[BEAN-DUMPER] bean[173] = restTemplateBuilderConfigurer
+[BEAN-DUMPER] bean[174] = routerFunctionMapping
+[BEAN-DUMPER] bean[175] = server-org.springframework.boot.autoconfigure.web.ServerProperties
+[BEAN-DUMPER] bean[176] = serverOperaApplication
+[BEAN-DUMPER] bean[177] = servletWebServerFactoryCustomizer
+[BEAN-DUMPER] bean[178] = simpleControllerHandlerAdapter
+[BEAN-DUMPER] bean[179] = sortCustomizer
+[BEAN-DUMPER] bean[180] = sortResolver
+[BEAN-DUMPER] bean[181] = spring.data.web-org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties
+[BEAN-DUMPER] bean[182] = spring.datasource-org.springframework.boot.autoconfigure.jdbc.DataSourceProperties
+[BEAN-DUMPER] bean[183] = spring.h2.console-org.springframework.boot.autoconfigure.h2.H2ConsoleProperties
+[BEAN-DUMPER] bean[184] = spring.info-org.springframework.boot.autoconfigure.info.ProjectInfoProperties
+[BEAN-DUMPER] bean[185] = spring.jackson-org.springframework.boot.autoconfigure.jackson.JacksonProperties
+[BEAN-DUMPER] bean[186] = spring.jdbc-org.springframework.boot.autoconfigure.jdbc.JdbcProperties
+[BEAN-DUMPER] bean[187] = spring.jpa-org.springframework.boot.autoconfigure.orm.jpa.JpaProperties
+[BEAN-DUMPER] bean[188] = spring.jpa.hibernate-org.springframework.boot.autoconfigure.orm.jpa.HibernateProperties
+[BEAN-DUMPER] bean[189] = spring.lifecycle-org.springframework.boot.autoconfigure.context.LifecycleProperties
+[BEAN-DUMPER] bean[190] = spring.mvc-org.springframework.boot.autoconfigure.web.servlet.WebMvcProperties
+[BEAN-DUMPER] bean[191] = spring.servlet.multipart-org.springframework.boot.autoconfigure.web.servlet.MultipartProperties
+[BEAN-DUMPER] bean[192] = spring.sql.init-org.springframework.boot.autoconfigure.sql.init.SqlInitializationProperties
+[BEAN-DUMPER] bean[193] = spring.task.execution-org.springframework.boot.autoconfigure.task.TaskExecutionProperties
+[BEAN-DUMPER] bean[194] = spring.task.scheduling-org.springframework.boot.autoconfigure.task.TaskSchedulingProperties
+[BEAN-DUMPER] bean[195] = spring.transaction-org.springframework.boot.autoconfigure.transaction.TransactionProperties
+[BEAN-DUMPER] bean[196] = spring.web-org.springframework.boot.autoconfigure.web.WebProperties
+[BEAN-DUMPER] bean[197] = standardJacksonObjectMapperBuilderCustomizer
+[BEAN-DUMPER] bean[198] = stringHttpMessageConverter
+[BEAN-DUMPER] bean[199] = taskExecutorBuilder
+[BEAN-DUMPER] HotelAgencyService beans:
+[BEAN-DUMPER]   hotelAgencyServiceImpl -> org.examples.server.impl.HotelAgencyServiceImpl
+[BEAN-DUMPER] HotelService beans:
+[BEAN-DUMPER]   hotelServiceDebugImpl -> org.examples.server.soap.HotelServiceDebugImpl
+[BEAN-DUMPER]   hotelServiceImpl -> org.examples.server.soap.HotelServiceImpl
+[BEAN-DUMPER] End of bean dump.
+[SOAP] Publisher démarré — recherche des beans de service...
+[SOAP] HotelAgencyService bean 'hotelAgencyServiceImpl' publié sur http://0.0.0.0:8083/hotel-opera/agency?wsdl
+[DIAG] HotelService beans détectés: [hotelServiceDebugImpl, hotelServiceImpl]
+[INIT] Found 1 Gestionnaire bean(s) — will attempt to inject into HotelService instances
+[INIT] Injected Gestionnaire bean into HotelService bean 'hotelServiceDebugImpl' via setGestionnaire(Impl.Gestionnaire)
+[SOAP] HotelService bean 'hotelServiceDebugImpl' publié sur http://0.0.0.0:8083/hotel-opera/hotel-debug?wsdl
+[INIT] Injected Gestionnaire bean into HotelService bean 'hotelServiceImpl' via setGestionnaire(Impl.Gestionnaire)
+2025-12-01 10:28:23.695  INFO 36819 --- [           main] o.examples.server.soap.HotelServiceImpl  : [INIT] HotelServiceImpl starting. DataFactory hotelName='Rivage'
+2025-12-01 10:28:23.695  INFO 36819 --- [           main] o.examples.server.soap.HotelServiceImpl  : [INIT] Gestionnaire injected with 1 hotels
+2025-12-01 10:28:23.695  INFO 36819 --- [           main] o.examples.server.soap.HotelServiceImpl  : [INIT] Hotel='Luxe Opéra' city='Montpellier' category='HAUT_DE_GAMME' rooms=2
+[SOAP] HotelService bean 'hotelServiceImpl' publié sur http://0.0.0.0:8083/hotel-opera/hotel?wsdl
+2025-12-01 10:28:23.865  INFO 36819 --- [nio-8084-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2025-12-01 10:28:23.865  INFO 36819 --- [nio-8084-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2025-12-01 10:28:23.865  INFO 36819 --- [nio-8084-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2025-12-01 10:28:23.874  INFO 36819 --- [nio-8084-exec-1] o.e.server.rest.HotelRestController      : [REST] ping received
+2025-12-01 10:28:25.086  INFO 36819 --- [nio-8084-exec-2] o.e.server.rest.HotelRestController      : [REST] GET /api/hotels/catalog
+2025-12-01 10:28:25.086  INFO 36819 --- [nio-8084-exec-2] o.e.server.rest.HotelRestServiceImpl     : [REST-SERVICE] getCatalog
+2025-12-01 10:28:25.087  INFO 36819 --- [nio-8084-exec-2] o.e.server.rest.HotelRestServiceImpl     : [REST-SERVICE] Catalog: name=Luxe Opéra cities=1 agencies=0
+2025-12-01 10:28:26.629  INFO 36819 --- [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2025-12-01 10:28:26.633  INFO 36819 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2025-12-01 10:28:26.661  INFO 36819 --- [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
