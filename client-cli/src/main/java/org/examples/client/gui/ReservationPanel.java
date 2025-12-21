@@ -296,15 +296,25 @@ public class ReservationPanel extends JPanel {
                 if (hotelCode == null) hotelCode = MiniJson.getString(currentOffer, "reference");
                 if (offerId == null) offerId = MiniJson.getString(currentOffer, "reference");
 
+                // ⭐ Récupérer le nom de l'agence depuis l'offre
+                String agencyName = MiniJson.getString(currentOffer, "_agencyName");
+
+                // ⭐ Formater les dates au format yyyy-MM-dd
+                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+                String arrivee = startDate != null ? dateFormat.format(startDate) : "";
+                String depart = endDate != null ? dateFormat.format(endDate) : "";
+
                 // Utilisation de multiAgencyClient avec le port de l'agence d'origine
                 return mainFrame.getMultiAgencyClient().reserve(
                     agencyPort,
                     hotelCode,
                     offerId,
-                    null, // agencyId
+                    agencyName, // ⭐ Nom de l'agence
                     lastName,
                     firstName,
-                    cardNumber
+                    cardNumber,
+                    arrivee,  // ⭐ Date d'arrivée
+                    depart    // ⭐ Date de départ
                 );
             }
 

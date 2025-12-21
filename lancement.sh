@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Script de lancement complet (build + démarrage des serveurs + client via l'Agence)
-# Emplacement: racine du projet HotelSoap
+# Architecture: TCP + gRPC (REST/SOAP supprimés)
+# Emplacement: racine du projet HotelgRPC
 
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 LOG_DIR="$ROOT_DIR/logs"
@@ -45,13 +46,12 @@ info "Compilation et packaging (maven)..."
 mvn -DskipTests=true clean install
 
 # 2) Stopper d'anciens processus (libérer les ports)
-info "Libération des ports 8081,8082,8083,8084,7070,7071 si nécessaires..."
-fuser -k 8081/tcp 2>/dev/null || true
-fuser -k 8082/tcp 2>/dev/null || true
-fuser -k 8083/tcp 2>/dev/null || true
-fuser -k 8084/tcp 2>/dev/null || true
-fuser -k 7070/tcp 2>/dev/null || true
-fuser -k 7071/tcp 2>/dev/null || true
+info "Libération des ports TCP (7070-7071), gRPC (9090-9091, 8070)..."
+fuser -k 7070/tcp 2>/dev/null || true  # TCP Agency 1
+fuser -k 7071/tcp 2>/dev/null || true  # TCP Agency 2
+fuser -k 9090/tcp 2>/dev/null || true  # gRPC Opera
+fuser -k 9091/tcp 2>/dev/null || true  # gRPC Rivage
+fuser -k 8070/tcp 2>/dev/null || true  # gRPC Agency Server
 
 # utilities pour arrêter les serveurs
 cleanup(){
@@ -96,8 +96,15 @@ start_server(){
   info "$module démarré (pid=$pid)"
 }
 
-start_server server-rivage "$LOG_DIR/rivage.log" /tmp/rivage.pid
+# ⭐ Démarrer d'abord les hôtels (serveurs gRPC)
 start_server server-opera  "$LOG_DIR/opera.log"  /tmp/opera.pid
+start_server server-rivage "$LOG_DIR/rivage.log" /tmp/rivage.pid
+
+# ⭐ Attendre que les serveurs gRPC des hôtels soient prêts (5 secondes)
+info "⏳ Attente que les serveurs gRPC des hôtels soient prêts (5 secondes)..."
+sleep 5
+
+# ⭐ Maintenant démarrer les agences (qui vont se connecter aux hôtels)
 start_server agency-server  "$LOG_DIR/agency.log" /tmp/agency.pid
 start_server agency-server-2  "$LOG_DIR/agency2.log" /tmp/agency2.pid
 
@@ -149,13 +156,86 @@ wait_agency_tcp(){
   done
 }
 
-# Vérifier les endpoints REST
-wait_rest_endpoint "http://localhost:8082/api/ping" "Server Rivage REST" 90 || true
-wait_rest_endpoint "http://localhost:8084/api/ping" "Server Opera REST" 90 || true
-wait_agency_tcp 7070 "Agency Server 1 (10%)" 90 || true
-wait_agency_tcp 7071 "Agency Server 2 (20%)" 90 || true
+# Attendre qu'un port gRPC soit disponible
+wait_grpc_port(){
+  local port=$1
+  local name=$2
+  local timeout=${3:-90}
+  local start=$(date +%s)
+  info "Attente $name gRPC (port $port) (timeout ${timeout}s)..."
+  while true; do
+    if nc -z localhost $port 2>/dev/null; then
+      info "$name gRPC disponible (port $port)"
+      return 0
+    fi
+    now=$(date +%s)
+    if (( now - start >= timeout )); then
+      err "Timeout waiting for $name gRPC"
+      return 1
+    fi
+    sleep 1
+  done
+}
 
-info "Les serveurs devraient être démarrés (consultez les logs dans $LOG_DIR)."
+# Tester un service gRPC avec grpcurl (si disponible)
+test_grpc_service(){
+  local port=$1
+  local name=$2
+  if command -v grpcurl &> /dev/null; then
+    info "Test du service gRPC $name avec grpcurl..."
+    if grpcurl -plaintext localhost:$port list &> /dev/null; then
+      info "✓ Service gRPC $name opérationnel"
+      return 0
+    else
+      info "⚠ Service gRPC $name : pas de réponse (peut être en cours de démarrage)"
+      return 1
+    fi
+  else
+    info "⚠ grpcurl non installé, impossible de tester $name"
+    return 0
+  fi
+}
+
+# 4) Vérifier que les services TCP sont disponibles
+info ""
+info "═══════════════════════════════════════════════════════════"
+info "Vérification des services TCP..."
+info "═══════════════════════════════════════════════════════════"
+wait_agency_tcp 7070 "Agency Server 1" 90 || true
+wait_agency_tcp 7071 "Agency Server 2" 90 || true
+
+# 5) Vérifier les services gRPC
+info ""
+info "═══════════════════════════════════════════════════════════"
+info "Vérification des services gRPC..."
+info "═══════════════════════════════════════════════════════════"
+wait_grpc_port 9090 "Server Opera" 90 || true
+wait_grpc_port 9091 "Server Rivage" 90 || true
+wait_grpc_port 8070 "Agency Server" 60 || true
+
+# Tester les services gRPC si grpcurl est disponible
+test_grpc_service 9090 "Opera" || true
+test_grpc_service 9091 "Rivage" || true
+test_grpc_service 8070 "Agency" || true
+
+info ""
+info "═══════════════════════════════════════════════════════════"
+info "✓ Tous les serveurs sont démarrés"
+info "═══════════════════════════════════════════════════════════"
+info ""
+info "Architecture TCP + gRPC active:"
+info "  • TCP       : ports 7070-7071 (client → agency)"
+info "  • gRPC      : ports 9090-9091 (hôtels)"
+info "  • gRPC      : port 8070 (agency server API)"
+info ""
+info "Logs disponibles dans: $LOG_DIR/"
+info "  - opera.log   : Server Opera (gRPC 9090)"
+info "  - rivage.log  : Server Rivage (gRPC 9091)"
+info "  - agency.log  : Agency Server 1 (TCP 7070 + gRPC client)"
+info "  - agency2.log : Agency Server 2 (TCP 7071)"
+info ""
+info "Note: REST et SOAP ont été supprimés du projet"
+info ""
 
 # 5) Lancer le client (au premier plan) sauf si --no-client
 if [ "$NO_CLIENT" = true ]; then

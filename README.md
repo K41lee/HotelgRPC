@@ -1,63 +1,70 @@
-# 🏨 Système de Réservation d'Hôtels - Multi-Agences REST
+# 🏨 Système de Réservation d'Hôtels - Architecture gRPC Pure
 
-## 🎉 Système 100% REST avec comparaison multi-agences
+## 🎉 Système 100% gRPC avec Multi-Agences
 
-Système distribué de réservation d'hôtels avec architecture **REST/JSON**, persistance H2, images des chambres et **comparaison automatique de 2 agences** offrant des réductions différentes.
+Système distribué de réservation d'hôtels avec architecture **gRPC/Protobuf** moderne, persistance H2, images des chambres en SVG et **comparaison automatique de 2 agences** offrant des réductions différentes.
 
-**Migration SOAP → REST terminée + Multi-agences opérationnel !**
+**✅ Migration SOAP → REST → gRPC terminée !**  
+**✅ Architecture moderne et performante avec Protocol Buffers**
 
 ---
 
 ## 📋 Architecture
 
 ```
-Client GUI
+Client GUI (Swing)
     ↓ TCP/JSON
 Multi-Agency Client
-    ├─ Agence 1 (port 7070) → Commission 10%
-    └─ Agence 2 (port 7071) → Commission 20% ⭐
-         ↓ REST HTTP/JSON
+    ├─ Agence 1 (port 7070) → Réduction 10%
+    └─ Agence 2 (port 7071) → Réduction 20% ⭐
+         ↓ gRPC/Protobuf
     ┌────┴────┐
-Server Rivage (8082)  +  Server Opera (8084)
+Server Opera (9090)  +  Server Rivage (9091)
     ↓                     ↓
 H2 Database          H2 Database
+(opera.db)           (rivage.db)
 ```
 
 ### Composants
 
-- **2 serveurs d'hôtels** (REST API + Spring Boot + H2 + Images SVG)
-  - **Hotel Rivage** : REST 8082 (Montpellier, 3★) - 2 chambres
-  - **Hotel Opera** : REST 8084 (Montpellier, 5★) - 2 chambres
-- **2 agences concurrentes** : TCP/JSON (agrégation + réductions différentes)
-  - **MegaAgence** : Port 7070, réduction **10%**
-  - **SuperAgence** : Port 7071, réduction **20%** ⭐
+- **2 serveurs d'hôtels** (gRPC + Spring Boot + H2 + Images SVG)
+  - **Hotel Opera** : gRPC 9090 (Montpellier, 5★) - 3 chambres
+  - **Hotel Rivage** : gRPC 9091 (Montpellier, 3★) - 3 chambres
+- **2 agences concurrentes** : TCP/JSON client ↔ gRPC serveurs
+  - **MegaAgence** : TCP 7070 (client), gRPC client vers hôtels, réduction **10%**
+  - **SuperAgence** : TCP 7071 (client), gRPC client vers hôtels, réduction **20%** ⭐
 - **Client intelligent** : Interface graphique Swing avec comparaison automatique
+- **Module gRPC Commons** : Définitions Protocol Buffers partagées
 
 ---
 
 ## ⚡ Démarrage Ultra-Rapide
 
 ```bash
-# Tout en une commande (démarre tout + GUI)
+# Tout en une commande (compile + démarre + GUI)
 ./lancement.sh
 
-# Options disponibles :
-./lancement.sh --no-gui        # Serveurs + agences uniquement
-./lancement.sh --no-client     # Sans client (pour tests manuels)
-./lancement.sh --arret-propre  # Arrêt automatique à la fin
+# Script principal qui :
+# - Compile le projet Maven
+# - Lance les serveurs gRPC des hôtels
+# - Lance les agences (clients gRPC + serveurs TCP)
+# - Ouvre le client GUI
 ```
 
 ### Prérequis
-- Java 8+
-- Maven 3.8+
-- `netcat` (nc) pour tests TCP
+- **Java 8+** (OpenJDK ou Oracle)
+- **Maven 3.8+**
+- **netcat** (nc) pour tests TCP (optionnel)
+- Ports disponibles : **7070, 7071** (TCP), **9090, 9091** (gRPC)
 
 ### Ce qui démarre automatiquement
-1. ✅ Server Rivage (8082)
-2. ✅ Server Opera (8084)
-3. ✅ **Agence 1 - MegaAgence** (7070, -10%)
-4. ✅ **Agence 2 - SuperAgence** (7071, -20%)
-5. ✅ Client GUI connecté aux 2 agences
+1. ✅ **Server Opera** (gRPC 9090, H2 Console 9090)
+2. ✅ **Server Rivage** (gRPC 9091, H2 Console 9091)
+3. ✅ **Agence 1 - MegaAgence** (TCP 7070, -10%)
+4. ✅ **Agence 2 - SuperAgence** (TCP 7071, -20%)
+5. ✅ **Client GUI** connecté aux 2 agences
+
+**Temps de démarrage :** ~30 secondes
 
 ---
 
@@ -86,19 +93,39 @@ Le client se connecte **automatiquement aux deux agences** et affiche toutes les
 
 ---
 
-## 🔌 Endpoints REST
+## 🔌 Services gRPC
 
-### Server Rivage (http://localhost:8082/api)
+### Server Opera (gRPC localhost:9090)
 
-```bash
-GET  /ping                   # Health check
-GET  /hotels/catalog         # Catalogue
-GET  /hotels/search          # Recherche d'offres
-POST /reservations           # Créer une réservation
-GET  /images/{filename}      # Images des chambres (SVG)
+```protobuf
+service HotelService {
+  rpc GetCatalog(CatalogRequest) returns (HotelCatalog);
+  rpc SearchOffers(SearchRequest) returns (OffersResponse);
+  rpc MakeReservation(ReservationRequest) returns (Reservation);
+  rpc GetReservation(ReservationQuery) returns (Reservation);
+  rpc CancelReservation(CancellationRequest) returns (CancellationResponse);
+  rpc Ping(PingRequest) returns (PingResponse);
+}
 ```
 
-### Server Opera (http://localhost:8084/api)
+**Console H2 :** http://localhost:9090/h2-console
+
+### Server Rivage (gRPC localhost:9091)
+
+```protobuf
+service HotelService {
+  rpc GetCatalog(CatalogRequest) returns (HotelCatalog);
+  rpc SearchOffers(SearchRequest) returns (OffersResponse);
+  rpc MakeReservation(ReservationRequest) returns (Reservation);
+  rpc GetReservation(ReservationQuery) returns (Reservation);
+  rpc CancelReservation(CancellationRequest) returns (CancellationResponse);
+  rpc Ping(PingRequest) returns (PingResponse);
+}
+```
+
+**Console H2 :** http://localhost:9091/h2-console
+
+### Agences (Interface TCP/JSON)
 
 ```bash
 GET  /ping                   # Health check
@@ -130,22 +157,7 @@ GET  /images/{filename}      # Images des chambres (SVG)
 
 ## 🧪 Tests Rapides
 
-### Tests des serveurs REST
-
-```bash
-# Health checks
-curl http://localhost:8082/api/ping  # Rivage → pong
-curl http://localhost:8084/api/ping  # Opera → pong
-
-# Catalogues
-curl http://localhost:8082/api/hotels/catalog | python3 -m json.tool
-curl http://localhost:8084/api/hotels/catalog | python3 -m json.tool
-
-# Recherche d'offres
-curl "http://localhost:8084/api/hotels/search?ville=Montpellier&arrivee=2025-12-25&depart=2025-12-27&nbPersonnes=2" | python3 -m json.tool
-```
-
-### Tests des deux agences
+### Tests via les agences TCP/JSON
 
 ```bash
 # Test Agence 1 (10%)
@@ -156,9 +168,25 @@ echo '{"op":"catalog.get"}' | nc localhost 7070 | python3 -m json.tool
 echo '{"op":"ping"}' | nc localhost 7071
 echo '{"op":"catalog.get"}' | nc localhost 7071 | python3 -m json.tool
 
-# Comparaison des prix
+# Comparaison des prix (même recherche sur les 2 agences)
 echo '{"op":"offers.search","payload":{"ville":"Montpellier","arrivee":"2025-12-25","depart":"2025-12-27","nbPersonnes":2}}' | nc localhost 7070 | python3 -m json.tool | grep prixTotal | head -1
 echo '{"op":"offers.search","payload":{"ville":"Montpellier","arrivee":"2025-12-25","depart":"2025-12-27","nbPersonnes":2}}' | nc localhost 7071 | python3 -m json.tool | grep prixTotal | head -1
+```
+
+### Tests gRPC directs (si grpcurl installé)
+
+```bash
+# Health check Opera
+grpcurl -plaintext localhost:9090 org.examples.hotel.grpc.HotelService/Ping
+
+# Health check Rivage
+grpcurl -plaintext localhost:9091 org.examples.hotel.grpc.HotelService/Ping
+
+# Obtenir le catalogue Opera
+grpcurl -plaintext -d '{"hotel_id":"opera"}' localhost:9090 org.examples.hotel.grpc.HotelService/GetCatalog
+
+# Rechercher des offres
+grpcurl -plaintext -d '{"hotel_id":"opera","city":"Montpellier","num_persons":2}' localhost:9090 org.examples.hotel.grpc.HotelService/SearchOffers
 ```
 
 ---
@@ -167,10 +195,10 @@ echo '{"op":"offers.search","payload":{"ville":"Montpellier","arrivee":"2025-12-
 
 ### Accès aux consoles
 
-| Hôtel   | Console H2                       | JDBC URL                              | User / Pass     |
-|---------|----------------------------------|---------------------------------------|-----------------|
-| Rivage  | http://localhost:8082/h2-console | jdbc:h2:file:./data/hotel-rivage-db   | rivage / rivage |
-| Opera   | http://localhost:8084/h2-console | jdbc:h2:file:./data/hotel-opera-db    | opera / opera   |
+| Hôtel   | Console H2                       | JDBC URL          | User / Pass |
+|---------|----------------------------------|-------------------|-------------|
+| Opera   | http://localhost:8082/h2-console | jdbc:h2:file:./data/hotel-opera-db | opera / opera |
+| Rivage  | http://localhost:8084/h2-console | jdbc:h2:file:./data/hotel-rivage-db | rivage / rivage |
 
 ### Tables principales
 
@@ -242,35 +270,41 @@ curl http://localhost:8082/images/rivage-room-101.svg
 ## 📦 Structure du Projet
 
 ```
-HotelRest/
-├── domain/              # DTOs REST + Classes métier
-├── server-base/         # Code REST commun (Controllers, Services)
-├── server-opera/        # Server Opera (Montpellier, 5★)
-│   └── data/            # Base H2 Opera
-├── server-rivage/       # Server Rivage (Montpellier, 3★)
-│   └── data/            # Base H2 Rivage
-├── agency-server/       # Agence 1 - MegaAgence (10%)
-├── agency-server-2/     # Agence 2 - SuperAgence (20%) ⭐
+HotelgRPC/
+├── grpc-commons/        # Module gRPC partagé
+│   ├── src/main/proto/  # Définitions Protocol Buffers
+│   │   ├── hotel.proto  # Service HotelService
+│   │   ├── agency.proto # Service AgencyService
+│   │   └── common.proto # Types communs (Date, Price, etc.)
+│   └── target/generated-sources/  # Classes Java générées
+├── domain/              # DTOs + Classes métier
+├── server-base/         # Code commun serveurs (JPA entities, repos)
+├── server-opera/        # Server Opera gRPC (Montpellier, 5★, port 9090)
+├── server-rivage/       # Server Rivage gRPC (Montpellier, 3★, port 9091)
+├── agency-server/       # Agence 1 - MegaAgence (TCP 7070, -10%)
+├── agency-server-2/     # Agence 2 - SuperAgence (TCP 7071, -20%) ⭐
 ├── client-cli/          # Client GUI multi-agences + CLI
 ├── logs/                # Logs des serveurs et agences
-│   ├── rivage.log
-│   ├── opera.log
-│   ├── agency.log
-│   └── agency2.log
+│   ├── opera.log        # Logs server Opera
+│   ├── rivage.log       # Logs server Rivage
+│   ├── agency.log       # Logs MegaAgence
+│   └── agency2.log      # Logs SuperAgence
 ├── lancement.sh         # Script de démarrage principal ⭐
-└── reset_databases.sh   # Réinitialisation des bases H2
+└── test-agency-name.sh  # Test de validation agence en BDD
 ```
 
 ---
 
 ## 🎯 Fonctionnalités
 
-### Multi-Agences ⭐ NOUVEAU
+### Multi-Agences ⭐
 - ✅ **2 agences** avec réductions différentes (10% et 20%)
 - ✅ **Connexion automatique** aux deux agences
-- ✅ **Affichage fusionné** : 8 offres = 4 chambres × 2 agences
+- ✅ **Affichage fusionné** : 6 offres = 3 chambres × 2 agences (Opera + Rivage)
 - ✅ **Colonne "Agence"** dans les résultats
 - ✅ **Comparaison directe** des prix
+- ✅ **Routage intelligent** : réservation envoyée à la bonne agence
+- ✅ **Nom d'agence en BDD** : Traçabilité complète des réservations
 - ✅ **Routage intelligent** : réservation envoyée à la bonne agence
 
 ### Recherche d'hôtels
@@ -296,7 +330,7 @@ HotelRest/
 - ✅ Stockage des URLs en base H2
 
 ### Architecture
-- ✅ **REST/JSON** (moderne et léger)
+- ✅ **gRPC/Protobuf** (moderne et performant)
 - ✅ **Microservices** (2 serveurs + 2 agences indépendants)
 - ✅ **Client intelligent** (multi-connexions)
 - ✅ **Gestion des conflits** de réservation
@@ -342,10 +376,10 @@ tail -f logs/agency2.log   # Agence 2 (20%)
 ps aux | grep -E "(opera|rivage|agency)" | grep -v grep
 
 # Arrêter tous les serveurs
-pkill -f "spring-boot:run"
+pkill -9 java
 
-# Libérer tous les ports
-fuser -k 7070/tcp 7071/tcp 8080/tcp 8081/tcp 8082/tcp 8084/tcp
+# Libérer les ports TCP et gRPC
+fuser -k 7070/tcp 7071/tcp 9090/tcp 9091/tcp
 ```
 
 ---
@@ -353,12 +387,12 @@ fuser -k 7070/tcp 7071/tcp 8080/tcp 8081/tcp 8082/tcp 8084/tcp
 ## 📊 Technologies Utilisées
 
 ### Backend
+- **gRPC** 1.58.0 / Protocol Buffers 3.x
 - **Spring Boot** 2.7.12
-- **Spring Web** (REST Controllers)
+- **grpc-spring-boot-starter** 2.14.0
 - **Spring Data JPA**
-- **H2 Database** 2.1.214 (mode file)
-- **Jackson** (JSON serialization)
-- **RestTemplate** (HTTP client inter-services)
+- **H2 Database** 2.1.214 (mode mémoire)
+- **Jackson** (JSON serialization pour TCP)
 
 ### Frontend
 - **Java Swing** (GUI)
@@ -366,7 +400,7 @@ fuser -k 7070/tcp 7071/tcp 8080/tcp 8081/tcp 8082/tcp 8084/tcp
 - **TCP Sockets** (communication client-agence)
 
 ### Protocoles
-- **REST HTTP/JSON** (serveurs ↔ agences)
+- **gRPC/Protobuf** (hôtels ↔ agences)
 - **TCP/JSON** (client ↔ agences)
 
 ---
@@ -383,12 +417,12 @@ fuser -k 7070/tcp 7071/tcp 8080/tcp 8081/tcp 8082/tcp 8084/tcp
    └─ Client → MultiAgencyClient.searchAll()
 
 3. MultiAgencyClient interroge les 2 agences en parallèle
-   ├─ Agence 1 (7070) → Serveurs REST → Offres -10%
-   └─ Agence 2 (7071) → Serveurs REST → Offres -20%
+   ├─ Agence 1 (7070) → Serveurs gRPC → Offres -10%
+   └─ Agence 2 (7071) → Serveurs gRPC → Offres -20%
 
 4. Fusion des offres
    ├─ Ajout métadonnées (_agencyName, _agencyPort)
-   └─ 8 offres = 4 chambres × 2 agences
+   └─ 6 offres = 3 chambres × 2 agences
 
 5. Affichage dans le GUI
    └─ Table avec colonne "Agence"
@@ -398,26 +432,27 @@ fuser -k 7070/tcp 7071/tcp 8080/tcp 8081/tcp 8082/tcp 8084/tcp
    └─ Routage vers la bonne agence (7070 ou 7071)
 
 7. Agence → Serveur hôtel
-   └─ POST /reservations + persistance H2
+   └─ gRPC MakeReservation + persistance H2
 ```
 
 ### Modules Maven
 
 ```
 hotel-parent (pom parent)
+├── grpc-commons (définitions Protobuf)
+│   ├── hotel.proto (HotelService)
+│   ├── agency.proto (AgencyService)
+│   └── common.proto (types communs)
 ├── domain (DTOs + entités)
-├── server-base (REST API commun)
-│   ├── HotelRestController
-│   ├── HotelRestService
-│   └── HotelRestServiceImpl (encodage images Base64)
+├── server-base (code commun serveurs)
 ├── server-opera (instance Montpellier 5★)
 ├── server-rivage (instance Montpellier 3★)
 ├── agency-server (MegaAgence -10%)
-│   ├── HotelRestClient
-│   └── AgencyRestService (paramétrable)
+│   ├── HotelGrpcClient
+│   └── AgencyService (paramétrable)
 ├── agency-server-2 (SuperAgence -20%) ⭐
 └── client-cli (GUI multi-agences + CLI)
-    ├── MultiAgencyClient ⭐ NOUVEAU
+    ├── MultiAgencyClient ⭐
     ├── AgencyTcpClient
     ├── HotelClientGUI
     └── ResultsPanel (avec colonne Agence)
@@ -450,7 +485,7 @@ echo '{"op":"offers.search","payload":{"ville":"Montpellier","arrivee":"2025-12-
 # Dans l'interface graphique :
 # 1. Observer : "2 agences connectées"
 # 2. Rechercher : Montpellier, 25-27 déc 2025, 2 personnes
-# 3. Résultat : 8 offres affichées (4 chambres × 2 agences)
+# 3. Résultat : 6 offres affichées (3 chambres × 2 agences)
 # 4. Observer la colonne "Agence" : MegaAgence (-10%) ou SuperAgence (-20%)
 # 5. Sélectionner une offre SuperAgence (meilleur prix)
 # 6. Réserver : La réservation est automatiquement routée vers SuperAgence
@@ -459,8 +494,7 @@ echo '{"op":"offers.search","payload":{"ville":"Montpellier","arrivee":"2025-12-
 ### Exemple 3 : Voir une image de chambre
 
 ```bash
-# Via REST direct
-curl http://localhost:8084/images/opera-room-201.svg
+# Les images sont encodées en Base64 dans les réponses gRPC
 
 # Dans le GUI
 # 1. Rechercher des offres
@@ -507,9 +541,9 @@ server.port=8081  # Différent pour éviter les conflits
 
 ### Problème : Agence 2 ne démarre pas
 
-**Cause** : Conflit de port HTTP (8080)
+**Cause** : Conflit de port gRPC ou TCP
 
-**Solution** : Vérifier que `server.port=8081` est bien dans `agency-server-2/src/main/resources/application.properties`
+**Solution** : Vérifier les ports dans `agency-server-2/src/main/resources/application.properties`
 
 ### Problème : Images ne s'affichent pas
 
@@ -519,18 +553,19 @@ server.port=8081  # Différent pour éviter les conflits
 ls -l server-opera/src/main/resources/static/images/
 ls -l server-rivage/src/main/resources/static/images/
 
-# 2. Les URLs sont accessibles
-curl http://localhost:8084/images/opera-room-201.svg
+# 2. Les images sont dans les réponses gRPC (Base64)
+# Vérifier les logs des serveurs
 ```
 
 ### Problème : Ports déjà utilisés
 
 ```bash
 # Libérer tous les ports
-fuser -k 7070/tcp 7071/tcp 8080/tcp 8081/tcp 8082/tcp 8084/tcp
+fuser -k 7070/tcp 7071/tcp 8080/tcp 8081/tcp 9090/tcp 9091/tcp
 
 # Ou arrêter tous les processus Spring Boot
 pkill -f "spring-boot:run"
+pkill -9 java
 ```
 
 ---
@@ -559,8 +594,8 @@ Projet académique - Système distribué de réservation d'hôtels
 
 Projet développé dans le cadre d'un cours sur les architectures distribuées.
 
-**Version** : 2.0 (Multi-agences REST)  
-**Date** : Novembre 2025
+**Version** : 3.0 (Architecture gRPC Pure)  
+**Date** : Décembre 2025
 
 ---
 
@@ -568,12 +603,12 @@ Projet développé dans le cadre d'un cours sur les architectures distribuées.
 
 ```bash
 # Cloner le projet
-cd /home/etudiant/Bureau/Rest/HotelRest
+cd /home/etudiant/Bureau/gRPC/HotelgRPC
 
 # Lancer tout le système (compile + démarre + GUI)
 ./lancement.sh
 
-# Attendre 1 minute que tout démarre
+# Attendre ~30 secondes que tout démarre
 # Interface GUI s'ouvre automatiquement
 # Observer : "2 agences connectées"
 
@@ -581,8 +616,8 @@ cd /home/etudiant/Bureau/Rest/HotelRest
 # - Ville : Montpellier
 # - Dates : 25-27 décembre 2025
 # - Personnes : 2
-# → Voir 8 offres avec comparaison des prix !
+# → Voir 6 offres avec comparaison des prix !
 ```
 
-**Bon voyage dans le monde des microservices REST multi-agences !** 🎉🏨💰
+**Bon voyage dans le monde des microservices gRPC multi-agences !** 🎉🏨💰
 

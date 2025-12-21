@@ -25,9 +25,12 @@ public class ProtoMapper {
                 .setId(hotelId)
                 .setName(dto.getName() != null ? dto.getName() : "Hôtel");
 
-        // Ajouter les villes si disponibles
+        // Ajouter l'adresse avec la ville si disponible
         if (dto.getCities() != null && !dto.getCities().isEmpty()) {
-            hotelBuilder.setDescription("Disponible dans: " + String.join(", ", dto.getCities()));
+            Address.Builder addressBuilder = Address.newBuilder()
+                    .setCity(dto.getCities().get(0)); // Utiliser la première ville
+
+            hotelBuilder.setAddress(addressBuilder.build());
         }
 
         builder.setHotel(hotelBuilder.build());
@@ -60,11 +63,33 @@ public class ProtoMapper {
 
         // Room info
         if (dto.getRoom() != null) {
+            // Utiliser le numéro de chambre du RoomDTO si roomNumber n'est pas défini
+            int roomNum = dto.getRoomNumber();
+            if (roomNum == 0 && dto.getRoom().getNumero() != 0) {
+                roomNum = dto.getRoom().getNumero();
+            }
+
             RoomType.Builder roomBuilder = RoomType.newBuilder()
-                    .setId(String.valueOf(dto.getRoomNumber()))
+                    .setId(String.valueOf(roomNum))
                     .setCategory(dto.getCategorie() != null ? dto.getCategorie() : "STANDARD")
                     .setCapacity(dto.getNbLits())
-                    .setPricePerNight(dto.getPrixTotal());
+                    .setPricePerNight(dto.getRoom().getPrixParNuit()); // ⭐ FIX: Utiliser le prix par nuit de la chambre
+
+            // ⭐ Ajouter l'image si disponible
+            if (dto.getRoom() != null && dto.getRoom().getImageUrl() != null && !dto.getRoom().getImageUrl().isEmpty()) {
+                ImageInfo imageInfo = ImageInfo.newBuilder()
+                        .setUrl(dto.getRoom().getImageUrl())
+                        .setDescription("Image de la chambre " + roomNum)
+                        .build();
+                roomBuilder.addImages(imageInfo);
+                // Log pour déboguer
+                System.out.println("[ProtoMapper] Image ajoutée pour chambre " + roomNum + ": " +
+                    dto.getRoom().getImageUrl().substring(0, Math.min(50, dto.getRoom().getImageUrl().length())) + "...");
+            } else {
+                System.out.println("[ProtoMapper] PAS d'image pour chambre " + roomNum +
+                    " - room=" + (dto.getRoom() != null) +
+                    ", imageUrl=" + (dto.getRoom() != null ? dto.getRoom().getImageUrl() : "null"));
+            }
 
             builder.setRoom(roomBuilder.build());
         }

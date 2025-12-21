@@ -152,9 +152,9 @@ public class HotelGrpcClient {
             if (catalog.hasHotel()) {
                 dto.setName(catalog.getHotel().getName());
 
-                // Ajouter les villes (si disponibles dans la description)
-                if (!catalog.getHotel().getDescription().isEmpty()) {
-                    dto.setCities(Arrays.asList(catalog.getHotel().getDescription()));
+                // ⭐ Ajouter la ville depuis l'adresse (et non la description)
+                if (catalog.getHotel().hasAddress() && !catalog.getHotel().getAddress().getCity().isEmpty()) {
+                    dto.setCities(Arrays.asList(catalog.getHotel().getAddress().getCity()));
                 }
 
                 // Ajouter les agences
@@ -238,7 +238,7 @@ public class HotelGrpcClient {
      * Faire une réservation
      */
     public ReservationConfirmationDTO makeReservation(String hotelCode, int roomNumber,
-                                                     String nom, String prenom,
+                                                     String nom, String prenom, String carte,
                                                      LocalDate arrivee, LocalDate depart,
                                                      String agencyId) {
         try {
@@ -248,12 +248,13 @@ public class HotelGrpcClient {
                 return ReservationConfirmationDTO.failure("Hotel not connected");
             }
 
-            // Construire la requête gRPC
+            // Construire la requête gRPC avec nom, prénom et carte séparés
             ReservationRequest.Builder requestBuilder = ReservationRequest.newBuilder()
                     .setHotelId(hotelCode)
                     .setRoomId(String.valueOf(roomNumber))
-                    .setClientName(nom + " " + prenom)
-                    .setClientEmail(nom.toLowerCase() + "@example.com")
+                    .setClientName(nom != null ? nom : "")
+                    .setClientFirstName(prenom != null ? prenom : "")
+                    .setClientCard(carte != null ? carte : "")
                     .setNumPersons(2);
 
             if (arrivee != null) {
@@ -264,12 +265,15 @@ public class HotelGrpcClient {
             }
             if (agencyId != null && !agencyId.isEmpty()) {
                 requestBuilder.setAgencyName(agencyId);
+                log.info("[AGENCY->HOTEL] ⭐ agencyId dans requête gRPC: '{}'", agencyId);
+            } else {
+                log.warn("[AGENCY->HOTEL] ⚠️ agencyId est null ou vide, ne sera pas envoyé dans gRPC");
             }
 
             ReservationRequest request = requestBuilder.build();
 
-            log.info("[AGENCY->HOTEL:{}] MakeReservation via gRPC: room={}, client={} {}",
-                    partner.code, roomNumber, nom, prenom);
+            log.info("[AGENCY->HOTEL:{}] MakeReservation via gRPC: room={}, client={} {}, agencyName='{}'",
+                    partner.code, roomNumber, nom, prenom, request.getAgencyName());
 
             // Appel gRPC
             Reservation reservation = partner.blockingStub.makeReservation(request);
@@ -323,19 +327,29 @@ public class HotelGrpcClient {
             if (protoOffer.hasRoom()) {
                 dto.setCategorie(protoOffer.getRoom().getCategory());
                 dto.setNbLits(protoOffer.getRoom().getCapacity());
+
+                int roomNumber = 0;
                 try {
-                    dto.setRoomNumber(Integer.parseInt(protoOffer.getRoom().getId()));
+                    roomNumber = Integer.parseInt(protoOffer.getRoom().getId());
+                    dto.setRoomNumber(roomNumber);
                 } catch (NumberFormatException e) {
                     dto.setRoomNumber(0);
                 }
 
                 RoomDTO roomDto = new RoomDTO();
+                roomDto.setNumero(roomNumber); // ⭐ FIX: Ajouter le numéro de chambre
                 roomDto.setNbLits(protoOffer.getRoom().getCapacity());
                 roomDto.setPrixParNuit((int) protoOffer.getRoom().getPricePerNight());
+
+                // ⭐ Ajouter l'image si disponible
+                if (protoOffer.getRoom().getImagesCount() > 0) {
+                    roomDto.setImageUrl(protoOffer.getRoom().getImages(0).getUrl());
+                }
+
                 dto.setRoom(roomDto);
             }
 
-            // Prix
+            // Prix (sera modifié par l'agence avec sa remise)
             dto.setPrixTotal((int) protoOffer.getTotalPrice());
 
             // Dates

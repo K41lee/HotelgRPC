@@ -26,12 +26,6 @@
             <version>${spring-boot.version}</version>
         </dependency>
 
-        <!-- Spring Boot Web (REST + Console H2) -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-            <version>${spring-boot.version}</version>
-        </dependency>
 
         <!-- Domain (DTOs REST) -->
         <dependency>
@@ -53,6 +47,13 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
             <version>${spring-boot.version}</version>
+        </dependency>
+
+        <!-- gRPC Server Spring Boot Starter -->
+        <dependency>
+            <groupId>net.devh</groupId>
+            <artifactId>grpc-server-spring-boot-starter</artifactId>
+            <version>2.14.0.RELEASE</version>
         </dependency>
     </dependencies>
 

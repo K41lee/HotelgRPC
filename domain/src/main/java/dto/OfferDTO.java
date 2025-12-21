@@ -37,6 +37,12 @@ public class OfferDTO {
     @JsonProperty("prixTotal")
     private int prixTotal;
     
+    @JsonProperty("finalPrice")
+    private Double finalPrice; // Prix après remise agence
+
+    @JsonProperty("discountRate")
+    private Double discountRate; // Taux de remise (0.0 à 1.0)
+
     @JsonProperty("start")
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate start;
@@ -122,6 +128,22 @@ public class OfferDTO {
 
     public void setPrixTotal(int prixTotal) {
         this.prixTotal = prixTotal;
+    }
+
+    public Double getFinalPrice() {
+        return finalPrice;
+    }
+
+    public void setFinalPrice(Double finalPrice) {
+        this.finalPrice = finalPrice;
+    }
+
+    public Double getDiscountRate() {
+        return discountRate;
+    }
+
+    public void setDiscountRate(Double discountRate) {
+        this.discountRate = discountRate;
     }
 
     public LocalDate getStart() {

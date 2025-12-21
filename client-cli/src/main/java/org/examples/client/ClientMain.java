@@ -154,8 +154,8 @@ public class ClientMain {
                     String carte;
                     while (true) { System.out.print("Carte (16 chiffres) : "); carte = in.nextLine().trim(); String n = carte.replaceAll("[ -]", ""); if (n.matches("\\d{16}")) break; System.out.println("Invalide."); }
 
-                    // Passer agencyId vide côté agence
-                    String rj = agency.reserve(chosenHotelCode, chosenOfferId, "", nom, prenom, carte);
+                    // Passer agencyId vide côté agence, et transmettre les dates
+                    String rj = agency.reserve(chosenHotelCode, chosenOfferId, "", nom, prenom, carte, dArr.toString(), dDep.toString());
                     System.out.println(rj);
                     again = askAgain(in);
                 }

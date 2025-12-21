@@ -33,6 +33,21 @@ public class MiniJson {
         }
     }
     
+    public static Double getDouble(String json, String key) {
+        String pat = "\"" + key + "\":";
+        int i = json.indexOf(pat);
+        if (i < 0) return null;
+        i += pat.length();
+        int j = i;
+        // Parser les nombres décimaux (inclure le point et les chiffres)
+        while (j < json.length() && "0123456789.".indexOf(json.charAt(j)) >= 0) j++;
+        try {
+            return Double.parseDouble(json.substring(i, j));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     /**
      * Extrait un booléen JSON
      * Par exemple: "success":true → true

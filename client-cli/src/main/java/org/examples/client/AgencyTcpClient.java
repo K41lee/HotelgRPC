@@ -62,10 +62,10 @@ public class AgencyTcpClient implements Closeable {
     String req = "{\"op\":\"offers.search\",\"payload\":" + payload + "}";
     return call(req);
   }
-  public String reserve(String hotelCode, String offerId, String agencyId, String nom, String prenom, String carte) throws IOException {
+  public String reserve(String hotelCode, String offerId, String agencyId, String nom, String prenom, String carte, String arrivee, String depart) throws IOException {
     String payload = String.format(java.util.Locale.ROOT,
-        "{\"hotelCode\":\"%s\",\"offerId\":\"%s\",\"agencyId\":\"%s\",\"nom\":\"%s\",\"prenom\":\"%s\",\"carte\":\"%s\"}",
-        escape(hotelCode), escape(offerId), escape(agencyId), escape(nom), escape(prenom), escape(carte));
+        "{\"hotelCode\":\"%s\",\"offerId\":\"%s\",\"agencyId\":\"%s\",\"nom\":\"%s\",\"prenom\":\"%s\",\"carte\":\"%s\",\"arrivee\":\"%s\",\"depart\":\"%s\"}",
+        escape(hotelCode), escape(offerId), escape(agencyId), escape(nom), escape(prenom), escape(carte), escape(arrivee), escape(depart));
     String req = "{\"op\":\"reservation.make\",\"payload\":" + payload + "}";
     return call(req);
   }

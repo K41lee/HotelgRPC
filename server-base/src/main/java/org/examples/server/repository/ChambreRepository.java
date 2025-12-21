@@ -9,6 +9,7 @@ import java.util.List;
 @Repository
 public interface ChambreRepository extends JpaRepository<ChambreEntity, Long> {
     List<ChambreEntity> findByHotelId(Long hotelId);
+    java.util.Optional<ChambreEntity> findByNumero(int numero);
     @Query("SELECT c FROM ChambreEntity c WHERE c.hotel.id = :hotelId AND c.nbLits >= :nbPersonnes " +
            "AND c.id NOT IN (" +
            "  SELECT DISTINCT r.chambre.id FROM ReservationEntity r " +

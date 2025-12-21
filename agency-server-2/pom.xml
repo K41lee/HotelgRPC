@@ -19,10 +19,10 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter</artifactId>
     </dependency>
-    <!-- Spring Web pour RestTemplate et REST client -->
+    <!-- Jackson pour JSON/TCP (nécessaire pour TcpServer) -->
     <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-web</artifactId>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
     </dependency>
     <!-- Domain avec DTOs REST -->
     <dependency>
@@ -36,12 +36,29 @@
       <artifactId>server-base</artifactId>
       <version>1.0.1-SNAPSHOT</version>
     </dependency>
+
+    <!-- Module gRPC Commons pour la migration gRPC -->
+    <dependency>
+      <groupId>org.examples</groupId>
+      <artifactId>grpc-commons</artifactId>
+      <version>1.0.0</version>
+    </dependency>
   </dependencies>
   <build>
     <plugins>
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>org.examples.agency.AgencyApplication</mainClass>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>repackage</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

@@ -20,7 +20,7 @@ public class ChambreEntity {
     @Column(nullable = false)
     private int prixParNuit;
 
-    @Column(length = 500)
+    @Column(length = 2000)  // Augmenté à 2000 pour supporter les images SVG encodées en base64
     private String imageUrl; // URL de l'image de la chambre (optionnel)
 
     @ManyToOne(fetch = FetchType.LAZY)

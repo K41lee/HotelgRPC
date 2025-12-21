@@ -1,4 +1,4 @@
-package org.examples.serverrivage.grpc;
+package org.examples.agency.grpc;
 
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
@@ -16,22 +16,22 @@ import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Gestionnaire du serveur gRPC pour server-opera
- * Démarre automatiquement le serveur gRPC au démarrage de l'application Spring Boot
+ * Démarreur du serveur gRPC pour l'agence
+ * Expose l'API AgencyService via gRPC avec streaming
  */
 @Component
-public class GrpcServerStarter {
+public class AgencyGrpcServerStarter {
 
-    private static final Logger logger = LoggerFactory.getLogger(GrpcServerStarter.class);
+    private static final Logger log = LoggerFactory.getLogger(AgencyGrpcServerStarter.class);
 
-    @Value("${grpc.server.port:9090}")
+    @Value("${agency.grpc.port:8070}")
     private int grpcPort;
 
-    @Value("${grpc.enabled:true}")
+    @Value("${agency.grpc.enabled:false}")
     private boolean grpcEnabled;
 
     @Autowired
-    private HotelGrpcServiceImpl hotelGrpcService;
+    private AgencyGrpcServiceImpl agencyGrpcService;
 
     private Server grpcServer;
 
@@ -41,36 +41,38 @@ public class GrpcServerStarter {
     @EventListener(ApplicationReadyEvent.class)
     public void startGrpcServer() {
         if (!grpcEnabled) {
-            logger.info("[gRPC] gRPC server is disabled");
+            log.info("[AGENCY-gRPC-SERVER] gRPC server is disabled (agency.grpc.enabled=false)");
             return;
         }
 
         try {
             grpcServer = ServerBuilder.forPort(grpcPort)
-                    .addService(hotelGrpcService)
+                    .addService(agencyGrpcService)
                     .intercept(new LoggingInterceptor())
                     .build()
                     .start();
 
-            logger.info("╔════════════════════════════════════════════════════════════╗");
-            logger.info("║  ✓ Serveur gRPC démarré avec succès                       ║");
-            logger.info("║  Port: {}                                               ║", grpcPort);
-            logger.info("║  Service: HotelService (Opera)                            ║");
-            logger.info("╚════════════════════════════════════════════════════════════╝");
+            log.info("╔════════════════════════════════════════════════════════════╗");
+            log.info("║  ✓ Serveur gRPC Agency démarré avec succès                ║");
+            log.info("║  Port: {}                                               ║", grpcPort);
+            log.info("║  Service: AgencyService avec STREAMING ✨                 ║");
+            log.info("║  RPCs: SearchAllHotels (streaming), CompareOffers, etc.   ║");
+            log.info("╚════════════════════════════════════════════════════════════╝");
 
             // Hook pour arrêt propre
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                logger.info("[gRPC] Arrêt du serveur gRPC (shutdown hook)...");
+                log.info("[AGENCY-gRPC-SERVER] Arrêt du serveur gRPC (shutdown hook)...");
                 try {
                     stopGrpcServer();
                 } catch (InterruptedException e) {
-                    logger.error("[gRPC] Erreur lors de l'arrêt du serveur", e);
+                    log.error("[AGENCY-gRPC-SERVER] Erreur lors de l'arrêt du serveur", e);
                 }
-                logger.info("[gRPC] ✓ Serveur gRPC arrêté");
+                log.info("[AGENCY-gRPC-SERVER] ✓ Serveur gRPC arrêté");
             }));
 
         } catch (IOException e) {
-            logger.error("[gRPC] Erreur lors du démarrage du serveur gRPC sur le port {}", grpcPort, e);
+            log.error("[AGENCY-gRPC-SERVER] Erreur lors du démarrage du serveur gRPC sur le port {}", 
+                    grpcPort, e);
             throw new RuntimeException("Failed to start gRPC server", e);
         }
     }
@@ -81,21 +83,26 @@ public class GrpcServerStarter {
     @PreDestroy
     public void stopGrpcServer() throws InterruptedException {
         if (grpcServer != null && !grpcServer.isShutdown()) {
-            logger.info("[gRPC] Arrêt du serveur gRPC...");
+            log.info("[AGENCY-gRPC-SERVER] Arrêt du serveur gRPC...");
+            
+            // Arrêter le pool de threads du service
+            agencyGrpcService.shutdown();
+            
+            // Arrêter le serveur gRPC
             grpcServer.shutdown();
 
             // Attendre jusqu'à 30 secondes pour l'arrêt propre
             if (!grpcServer.awaitTermination(30, TimeUnit.SECONDS)) {
-                logger.warn("[gRPC] Le serveur n'a pas terminé à temps, arrêt forcé");
+                log.warn("[AGENCY-gRPC-SERVER] Le serveur n'a pas terminé à temps, arrêt forcé");
                 grpcServer.shutdownNow();
 
                 // Attendre encore un peu
                 if (!grpcServer.awaitTermination(5, TimeUnit.SECONDS)) {
-                    logger.error("[gRPC] Le serveur n'a pas pu être arrêté proprement");
+                    log.error("[AGENCY-gRPC-SERVER] Le serveur n'a pas pu être arrêté proprement");
                 }
             }
 
-            logger.info("[gRPC] ✓ Serveur gRPC arrêté avec succès");
+            log.info("[AGENCY-gRPC-SERVER] ✓ Serveur gRPC arrêté avec succès");
         }
     }
 

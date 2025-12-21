@@ -97,11 +97,11 @@ public class MultiAgencyClient implements Closeable {
      * Fait une réservation via l'agence appropriée
      */
     public String reserve(int agencyPort, String hotelCode, String offerId, String agencyId,
-                         String nom, String prenom, String carte) throws IOException {
+                         String nom, String prenom, String carte, String arrivee, String depart) throws IOException {
         // Trouver l'agence correspondante
         for (AgencyTcpClient agency : agencies) {
             if (agency.getPort() == agencyPort) {
-                return agency.reserve(hotelCode, offerId, agencyId, nom, prenom, carte);
+                return agency.reserve(hotelCode, offerId, agencyId, nom, prenom, carte, arrivee, depart);
             }
         }
 

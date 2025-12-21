@@ -26,6 +26,12 @@
             <artifactId>grpc-commons</artifactId>
             <version>1.0.0</version>
         </dependency>
+
+        <!-- Spring Boot Web pour activer la console H2 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
@@ -36,6 +42,13 @@
                 <configuration>
                     <mainClass>org.examples.serveropera.ServerOperaApplication</mainClass>
                 </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

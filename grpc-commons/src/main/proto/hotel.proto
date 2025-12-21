@@ -64,9 +64,9 @@ message SearchRequest {
 message ReservationRequest {
   string hotel_id = 1;
   string room_id = 2;  // Identifiant de la chambre
-  string client_name = 3;
-  string client_email = 4;
-  string client_phone = 5;
+  string client_name = 3;  // Nom de famille
+  string client_first_name = 4;  // Prénom
+  string client_card = 5;  // Numéro de carte bancaire
   DateProto arrival_date = 6;
   DateProto departure_date = 7;
   int32 num_persons = 8;

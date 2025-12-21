@@ -319,8 +319,11 @@ public class ResultsPanel extends JPanel {
                 String roomNum = roomNumInt != null ? String.valueOf(roomNumInt) : null;
                 Integer bedsInt = roomObj != null ? MiniJson.getInt(roomObj, "nbLits") : null;
                 String bedsStr = bedsInt != null ? String.valueOf(bedsInt) : null;
+
+                // Récupérer le prix (prixTotal contient déjà le prix avec remise de l'agence)
                 Integer priceInt = MiniJson.getInt(offer, "prixTotal");
-                String priceStr = priceInt != null ? String.valueOf(priceInt) : null;
+                String displayPrice = priceInt != null ? priceInt + " €" : "?";
+
                 String reference = MiniJson.getString(offer, "offerId");
                 // Lire imageUrl depuis room.imageUrl
                 String imageUrl = roomObj != null ? MiniJson.getString(roomObj, "imageUrl") : null;
@@ -331,7 +334,8 @@ public class ResultsPanel extends JPanel {
 
                 // DEBUG: Afficher ce qui est lu
                 System.out.println("DEBUG - Chambre " + roomNum + ": hotelName=" + hotelName +
-                                 ", agence=" + agencyName + ", port=" + agencyPort);
+                                 ", agence=" + agencyName + ", port=" + agencyPort +
+                                 ", prixTotal=" + priceInt);
 
                 // Stocker l'URL de l'image et le port de l'agence
                 imageUrls.add(imageUrl != null ? imageUrl : "");
@@ -343,7 +347,7 @@ public class ResultsPanel extends JPanel {
                     category != null ? category : "?",
                     roomNum != null ? "N°" + roomNum : "?",
                     bedsStr != null ? bedsStr : "?",
-                    priceStr != null ? priceStr + " €" : "?",
+                    displayPrice,
                     agencyName != null ? agencyName : "?",  // Colonne Agence
                     reference != null ? reference : "?",
                     imageUrl != null && !imageUrl.isEmpty() ? "🖼️ Voir" : "-"
@@ -416,7 +420,14 @@ public class ResultsPanel extends JPanel {
             }
 
             // Construire l'URL complète
-            String fullUrl = "http://localhost:" + serverPort + imageUrl;
+            // ⭐ FIX: Ne pas ajouter de préfixe si c'est déjà une data URI
+            String fullUrl;
+            if (imageUrl.startsWith("data:")) {
+                fullUrl = imageUrl; // Data URI complète, pas de préfixe
+                System.out.println("DEBUG showImageDialog - Data URI détectée (pas de préfixe HTTP)");
+            } else {
+                fullUrl = "http://localhost:" + serverPort + imageUrl; // URL relative
+            }
             System.out.println("DEBUG showImageDialog - URL complète: " + fullUrl);
 
             // Message de chargement
@@ -436,33 +447,38 @@ public class ResultsPanel extends JPanel {
             new Thread(() -> {
                 System.out.println("DEBUG Thread - Démarrage du chargement de: " + fullUrl);
                 try {
-                    System.out.println("DEBUG Thread - Création URL objet...");
-                    java.net.URL url = new java.net.URL(fullUrl);
-                    System.out.println("DEBUG Thread - URL créée: " + url);
+                    // ⭐ FIX: Gérer les data URIs directement
+                    String svgContent = null;
 
-                    System.out.println("DEBUG Thread - imageData présent: " + (imageData != null && !imageData.isEmpty()));
+                    if (fullUrl.startsWith("data:image/svg+xml;base64,")) {
+                        System.out.println("DEBUG Thread - Data URI SVG détectée, décodage direct...");
+                        // Extraire la partie base64 après "data:image/svg+xml;base64,"
+                        String base64Data = fullUrl.substring("data:image/svg+xml;base64,".length());
+                        byte[] imageBytes = java.util.Base64.getDecoder().decode(base64Data);
+                        svgContent = new String(imageBytes, "UTF-8");
+                        System.out.println("DEBUG Thread - SVG décodé: " + svgContent.substring(0, Math.min(100, svgContent.length())) + "...");
+                    } else if (imageData != null && !imageData.isEmpty()) {
+                        System.out.println("DEBUG Thread - Décodage image Base64 depuis imageData...");
+                        byte[] imageBytes = java.util.Base64.getDecoder().decode(imageData);
+                        svgContent = new String(imageBytes, "UTF-8");
+                        System.out.println("DEBUG - Image décodée: " + imageBytes.length + " bytes");
+                    }
 
-                    if (imageData != null && !imageData.isEmpty()) {
-                        System.out.println("DEBUG Thread - Décodage image Base64...");
-                        // Afficher l'image décodée depuis Base64
+                    // ⭐ Si on a du contenu SVG (depuis data URI ou imageData), l'afficher
+                    if (svgContent != null) {
+                        final String finalSvgContent = svgContent;
                         SwingUtilities.invokeLater(() -> {
-                            System.out.println("DEBUG SwingUtilities - Affichage image Base64...");
+                            System.out.println("DEBUG SwingUtilities - Affichage image SVG...");
                             contentPanel.removeAll();
 
                             try {
-                                // Décoder le Base64
-                                byte[] imageBytes = java.util.Base64.getDecoder().decode(imageData);
-                                System.out.println("DEBUG - Image décodée: " + imageBytes.length + " bytes");
-
-                                // Convertir les bytes en String (SVG est du texte XML)
-                                String svgContent = new String(imageBytes, "UTF-8");
-                                System.out.println("DEBUG - Contenu SVG: " + svgContent.substring(0, Math.min(100, svgContent.length())));
+                                System.out.println("DEBUG - Contenu SVG: " + finalSvgContent.substring(0, Math.min(100, finalSvgContent.length())));
 
                                 // Extraire les informations du SVG pour l'affichage
-                                String hotelText = extractTextFromSVG(svgContent, 0);
-                                String typeText = extractTextFromSVG(svgContent, 1);
-                                String infoText = extractTextFromSVG(svgContent, 2);
-                                Color bgColor = extractColorFromSVG(svgContent);
+                                String hotelText = extractTextFromSVG(finalSvgContent, 0);
+                                String typeText = extractTextFromSVG(finalSvgContent, 1);
+                                String infoText = extractTextFromSVG(finalSvgContent, 2);
+                                Color bgColor = extractColorFromSVG(finalSvgContent);
 
                                 System.out.println("DEBUG - Textes extraits: " + hotelText + ", " + typeText + ", " + infoText);
 
@@ -537,18 +553,163 @@ public class ResultsPanel extends JPanel {
                                 JButton browserButton = new JButton("🌐 Ouvrir dans le navigateur");
                                 browserButton.setPreferredSize(new Dimension(220, 40));
                                 browserButton.setBackground(new Color(70, 130, 180));
-                                browserButton.setForeground(Color.BLACK); // ✅ CHANGÉ EN NOIR
+                                browserButton.setForeground(Color.BLACK);
                                 browserButton.setFont(new Font("Arial", Font.BOLD, 13));
                                 browserButton.setFocusPainted(false);
                                 browserButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
                                 browserButton.addActionListener(e -> {
                                     try {
-                                        java.awt.Desktop.getDesktop().browse(new java.net.URI(fullUrl));
-                                        System.out.println("DEBUG - Ouverture navigateur: " + fullUrl);
+                                        // ⭐ Pour les data URIs, créer un fichier HTML temporaire
+                                        if (fullUrl.startsWith("data:")) {
+                                            // Récupérer les infos de la chambre pour l'affichage
+                                            String roomNum = MiniJson.getString(MiniJson.getObject(selectedOffer, "room"), "numero");
+                                            String prix = MiniJson.getString(MiniJson.getObject(selectedOffer, "room"), "prixParNuit");
+                                            String lits = MiniJson.getString(MiniJson.getObject(selectedOffer, "room"), "nbLits");
+                                            String ville = MiniJson.getString(MiniJson.getObject(selectedOffer, "address"), "ville");
+
+                                            // Créer un fichier HTML temporaire élégant
+                                            java.io.File tempFile = java.io.File.createTempFile("chambre_" + roomNum + "_", ".html");
+                                            tempFile.deleteOnExit();
+
+                                            String htmlContent = "<!DOCTYPE html>\n" +
+                                                "<html lang='fr'>\n" +
+                                                "<head>\n" +
+                                                "    <meta charset='UTF-8'>\n" +
+                                                "    <meta name='viewport' content='width=device-width, initial-scale=1.0'>\n" +
+                                                "    <title>Chambre " + roomNum + " - " + hotelName + "</title>\n" +
+                                                "    <style>\n" +
+                                                "        * { margin: 0; padding: 0; box-sizing: border-box; }\n" +
+                                                "        body {\n" +
+                                                "            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;\n" +
+                                                "            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n" +
+                                                "            display: flex;\n" +
+                                                "            flex-direction: column;\n" +
+                                                "            align-items: center;\n" +
+                                                "            justify-content: center;\n" +
+                                                "            min-height: 100vh;\n" +
+                                                "            padding: 20px;\n" +
+                                                "        }\n" +
+                                                "        .container {\n" +
+                                                "            background: white;\n" +
+                                                "            border-radius: 20px;\n" +
+                                                "            box-shadow: 0 20px 60px rgba(0,0,0,0.3);\n" +
+                                                "            padding: 40px;\n" +
+                                                "            max-width: 800px;\n" +
+                                                "            width: 100%;\n" +
+                                                "            animation: slideIn 0.5s ease-out;\n" +
+                                                "        }\n" +
+                                                "        @keyframes slideIn {\n" +
+                                                "            from { opacity: 0; transform: translateY(-30px); }\n" +
+                                                "            to { opacity: 1; transform: translateY(0); }\n" +
+                                                "        }\n" +
+                                                "        h1 {\n" +
+                                                "            color: #333;\n" +
+                                                "            text-align: center;\n" +
+                                                "            margin-bottom: 10px;\n" +
+                                                "            font-size: 32px;\n" +
+                                                "        }\n" +
+                                                "        .subtitle {\n" +
+                                                "            text-align: center;\n" +
+                                                "            color: #666;\n" +
+                                                "            margin-bottom: 30px;\n" +
+                                                "            font-size: 18px;\n" +
+                                                "        }\n" +
+                                                "        .image-container {\n" +
+                                                "            background: #f8f9fa;\n" +
+                                                "            border-radius: 15px;\n" +
+                                                "            padding: 30px;\n" +
+                                                "            margin: 20px 0;\n" +
+                                                "            text-align: center;\n" +
+                                                "        }\n" +
+                                                "        img {\n" +
+                                                "            max-width: 100%;\n" +
+                                                "            height: auto;\n" +
+                                                "            border-radius: 10px;\n" +
+                                                "            box-shadow: 0 8px 20px rgba(0,0,0,0.15);\n" +
+                                                "        }\n" +
+                                                "        .details {\n" +
+                                                "            display: flex;\n" +
+                                                "            justify-content: space-around;\n" +
+                                                "            margin-top: 30px;\n" +
+                                                "            padding: 20px;\n" +
+                                                "            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n" +
+                                                "            border-radius: 15px;\n" +
+                                                "            color: white;\n" +
+                                                "        }\n" +
+                                                "        .detail-item {\n" +
+                                                "            text-align: center;\n" +
+                                                "        }\n" +
+                                                "        .detail-label {\n" +
+                                                "            font-size: 14px;\n" +
+                                                "            opacity: 0.9;\n" +
+                                                "            margin-bottom: 8px;\n" +
+                                                "            text-transform: uppercase;\n" +
+                                                "            letter-spacing: 1px;\n" +
+                                                "        }\n" +
+                                                "        .detail-value {\n" +
+                                                "            font-size: 24px;\n" +
+                                                "            font-weight: bold;\n" +
+                                                "        }\n" +
+                                                "        .footer {\n" +
+                                                "            text-align: center;\n" +
+                                                "            margin-top: 30px;\n" +
+                                                "            color: #999;\n" +
+                                                "            font-size: 14px;\n" +
+                                                "        }\n" +
+                                                "        .badge {\n" +
+                                                "            display: inline-block;\n" +
+                                                "            background: #4CAF50;\n" +
+                                                "            color: white;\n" +
+                                                "            padding: 5px 15px;\n" +
+                                                "            border-radius: 20px;\n" +
+                                                "            font-size: 12px;\n" +
+                                                "            margin-top: 10px;\n" +
+                                                "        }\n" +
+                                                "    </style>\n" +
+                                                "</head>\n" +
+                                                "<body>\n" +
+                                                "    <div class='container'>\n" +
+                                                "        <h1>🏨 Chambre " + roomNum + "</h1>\n" +
+                                                "        <p class='subtitle'>Hôtel " + hotelName + " - " + ville + "</p>\n" +
+                                                "        <div class='badge'>✨ Disponible</div>\n" +
+                                                "        \n" +
+                                                "        <div class='image-container'>\n" +
+                                                "            <img src='" + fullUrl + "' alt='Chambre " + roomNum + "'>\n" +
+                                                "        </div>\n" +
+                                                "        \n" +
+                                                "        <div class='details'>\n" +
+                                                "            <div class='detail-item'>\n" +
+                                                "                <div class='detail-label'>📍 Numéro</div>\n" +
+                                                "                <div class='detail-value'>" + roomNum + "</div>\n" +
+                                                "            </div>\n" +
+                                                "            <div class='detail-item'>\n" +
+                                                "                <div class='detail-label'>🛏️ Lits</div>\n" +
+                                                "                <div class='detail-value'>" + lits + "</div>\n" +
+                                                "            </div>\n" +
+                                                "            <div class='detail-item'>\n" +
+                                                "                <div class='detail-label'>💰 Prix/Nuit</div>\n" +
+                                                "                <div class='detail-value'>" + prix + "€</div>\n" +
+                                                "            </div>\n" +
+                                                "        </div>\n" +
+                                                "        \n" +
+                                                "        <p class='footer'>📡 Image transmise via gRPC (protocole pur, sans REST)</p>\n" +
+                                                "    </div>\n" +
+                                                "</body>\n" +
+                                                "</html>";
+
+                                            java.nio.file.Files.write(tempFile.toPath(), htmlContent.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                                            java.awt.Desktop.getDesktop().browse(tempFile.toURI());
+                                            System.out.println("DEBUG - Ouverture navigateur via fichier HTML (gRPC pur): " + tempFile);
+                                        } else {
+                                            // URL HTTP normale
+                                            java.awt.Desktop.getDesktop().browse(new java.net.URI(fullUrl));
+                                            System.out.println("DEBUG - Ouverture navigateur: " + fullUrl);
+                                        }
                                     } catch (Exception ex) {
                                         System.err.println("DEBUG - Erreur ouverture navigateur: " + ex.getMessage());
+                                        ex.printStackTrace();
                                         JOptionPane.showMessageDialog(imageDialog,
-                                            "Impossible d'ouvrir le navigateur.\nURL: " + fullUrl,
+                                            "Impossible d'ouvrir le navigateur.\nErreur: " + ex.getMessage(),
                                             "Erreur",
                                             JOptionPane.ERROR_MESSAGE);
                                     }
@@ -583,7 +744,9 @@ public class ResultsPanel extends JPanel {
                             }
                         });
                     } else {
-                        // Pour les images PNG/JPG/etc.
+                        // Pour les images PNG/JPG/etc. (URL HTTP)
+                        System.out.println("DEBUG Thread - Chargement image depuis URL HTTP...");
+                        java.net.URL url = new java.net.URL(fullUrl);
                         ImageIcon imageIcon = new ImageIcon(url);
 
                         SwingUtilities.invokeLater(() -> {

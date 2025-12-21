@@ -1,6 +1,5 @@
 package org.examples.agency;
 
-import org.examples.agency.rest.AgencyRestService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,18 +21,13 @@ public class TcpServer {
   @Value("${agency.tcp.port:7070}")
   private int port;
 
-  @Value("${agency.use.rest:true}")
-  private boolean useRest;
-
   private ServerSocket server;
   private ExecutorService pool;
   private volatile boolean running = true;
 
-  @Autowired(required = false)
+  @Autowired
   private AgencyService agencyService;
 
-  @Autowired(required = false)
-  private AgencyRestService agencyRestService;
 
   public TcpServer() {
     // Constructor sans arguments pour Spring
@@ -49,12 +43,7 @@ public class TcpServer {
       acceptor.setDaemon(false);
       acceptor.start();
 
-      String mode = useRest && agencyRestService != null ? "REST" : "SOAP";
-      log.info("[AGENCY-INIT] TCP server listening on port {} using {} mode", port, mode);
-
-      if (useRest && agencyRestService == null) {
-        log.warn("[AGENCY-INIT] REST mode requested but AgencyRestService not available, falling back to SOAP");
-      }
+      log.info("[AGENCY-INIT] TCP server listening on port {} using gRPC backend", port);
     } catch (IOException e) {
       throw new RuntimeException("Failed to bind TCP port " + port, e);
     }
@@ -79,14 +68,12 @@ public class TcpServer {
       while ((line = in.readLine()) != null) {
         String resp;
 
-        // Utiliser REST si configuré et disponible, sinon SOAP
-        if (useRest && agencyRestService != null) {
-          resp = agencyRestService.handleRequest(line);
-        } else if (agencyService != null) {
+        // Utiliser AgencyService (avec gRPC)
+        if (agencyService != null) {
           resp = agencyService.handleRequest(line);
         } else {
           resp = "{\"status\":\"error\",\"message\":\"No service available\"}";
-          log.error("[AGENCY] No service available (neither REST nor SOAP)");
+          log.error("[AGENCY] No service available");
         }
 
         out.write(resp);
